@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>光る！自動販売機シミュレーター</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 30px; background-color: #e0e0e0; }
+        #vending-machine { 
+            border: 4px solid #222; padding: 20px; width: 320px; 
+            text-align: center; background-color: #333; color: white; border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        #display { 
+            background: #111; color: #0f0; font-family: monospace; 
+            padding: 10px; font-size: 24px; margin-bottom: 15px; border-radius: 5px;
+            border: 2px solid #555;
+        }
+        #log { 
+            height: 40px; background: #222; color: #fff; line-height: 40px;
+            margin: 15px 0; padding: 0 10px; font-size: 14px; border: 1px solid #555; text-align: left;
+            border-radius: 5px;
+        }
+        .item-container { display: flex; justify-content: space-around; margin-bottom: 20px; }
+        
+        /* 通常時のボタン（お金が足りなくて押せない状態） */
+        .drink-btn { 
+            width: 120px; padding: 15px 5px; font-size: 14px; font-weight: bold;
+            border: none; border-radius: 8px; cursor: not-allowed;
+            background-color: #555; color: #888; /* 暗い色 */
+            transition: all 0.3s;
+        }
+        
+        /* お金が足りて【押せるようになった時】のスタイル */
+        .drink-btn.available {
+            background-color: #ff9800; color: white;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff9800;
+            animation: pulse 1.5s infinite; /* ピコピコ動く */
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .coin-btn { background-color: #00bcd4; color: white; border: none; padding: 12px; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .refund-btn { background-color: #f44336; color: white; border: none; padding: 12px; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+<div id="vending-machine">
+    <h2>自動販売機</h2>
+    <div id="display">残高: <span id="balance">0</span>円</div>
+    
+    <div class="item-container">
+        <!-- 最初は disabled（無効化）にしておきます -->
+        <button id="btn-coffee" class="drink-btn" onclick="buyItem('コーヒー', 120)" disabled>コーヒー<br>(120円)</button>
+        <button id="btn-tea" class="drink-btn" onclick="buyItem('お茶', 150)" disabled>お茶<br>(150円)</button>
+    </div>
+    
+    <div style="margin-top: 10px;">
+        <button class="coin-btn" onclick="addMoney(100)">100円投入</button>
+        <button class="refund-btn" onclick="refund()">お釣り</button>
+    </div>
+
+    <div id="log">ログ: お金を入れてください</div>
+</div>
+
+<script>
+    let balance = 0;
+
+    // お金を入れる
+    function addMoney(amount) {
+        balance += amount;
+        updateDisplay();
+        log("100円投入しました。");
+    }
+
+    // ボタンを押して購入
+    function buyItem(name, price) {
+        if (balance >= price) {
+            balance -= price;
+            updateDisplay();
+            log(name + " を購入しました！");
+        }
+    }
+
+    // お釣りボタン
+    function refund() {
+        if (balance > 0) {
+            log(balance + "円をお釣りに返しました。");
+            balance = 0;
+            updateDisplay();
+        } else {
+            log("お金が入っていません。");
+        }
+    }
+
+    // 画面とボタンの状態を新しくする
+    function updateDisplay() {
+        document.getElementById('balance').innerText = balance;
+        
+        const coffeeBtn = document.getElementById('btn-coffee');
+        const teaBtn = document.getElementById('btn-tea');
+        
+        // 120円以上あればコーヒーが光って押せる
+        if (balance >= 120) {
+            coffeeBtn.disabled = false;
+            coffeeBtn.classList.add('available');
+        } else {
+            coffeeBtn.disabled = true;
+            coffeeBtn.classList.remove('available');
+        }
+        
+        // 150円以上あればお茶も光って押せる
+        if (balance >= 150) {
+            teaBtn.disabled = false;
+            teaBtn.classList.add('available');
+        } else {
+            teaBtn.disabled = true;
+            teaBtn.classList.remove('available');
+        }
+    }
+
+    function log(message) {
+        const logBox = document.getElementById('log');
+        logBox.innerText = "ログ: " + message;
+    }
+</script>
+</body>
+</html>
